@@ -1,5 +1,5 @@
 ---
-name: git-commit
+name: commit
 description: |
   사용자가 커밋 요청을 할 때 이 스킬을 사용
   의미 있는 작업 단위로 나누고 Conventional Commits 규칙(type, scope, description, body)에 맞춰 한국어 커밋 메시지를 작성
