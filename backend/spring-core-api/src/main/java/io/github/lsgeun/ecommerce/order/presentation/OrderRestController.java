@@ -40,4 +40,11 @@ public class OrderRestController {
 
         return ResponseEntity.ok(orderDtoMapper.toResponse(order));
     }
+
+    @PostMapping("/{id}/cancel")
+    public ResponseEntity<OrderDto.Response> cancelOrder(@PathVariable Long id) {
+        Order cancelledOrder = orderSimpleService.cancelOrder(id);
+
+        return ResponseEntity.ok(orderDtoMapper.toResponse(cancelledOrder));
+    }
 }

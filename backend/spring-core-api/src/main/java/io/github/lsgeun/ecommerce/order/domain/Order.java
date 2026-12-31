@@ -1,6 +1,7 @@
 package io.github.lsgeun.ecommerce.order.domain;
 
 import io.github.lsgeun.ecommerce.common.exception.business.InvalidDomainFieldException;
+import io.github.lsgeun.ecommerce.common.exception.business.InvalidDomainStateException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -56,6 +57,17 @@ public class Order {
 
     public static Order create(Long userId, List<OrderItem> items) {
         return new Order(userId, items);
+    }
+
+    // 이미 취소된 주문을 다시 취소하면 재고가 중복 복구되므로 막는다
+    public void cancel() {
+        if (status != OrderStatus.CREATED) {
+            throw new InvalidDomainStateException(
+                Order.class, id, "취소할 수 있는 상태가 아닙니다. 현재 상태: " + status
+            );
+        }
+
+        this.status = OrderStatus.CANCELLED;
     }
 
     public long getTotalPrice() {
