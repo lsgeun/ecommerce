@@ -1,6 +1,5 @@
 {
   "permissions": {
-    "defaultMode": "manual",
     "allow": [
       "Bash(./gradlew test*)",
       "Bash(./gradlew *Test)",
@@ -8,17 +7,10 @@
       "Bash(./gradlew compileTestJava*)"
     ],
     "ask": [
-      "Bash(git push*)",
-      "Bash(rm -r*)",
-      "Bash(rm -f*)",
-      "Bash(docker rm*)",
-      "Bash(docker volume*)",
-      "Bash(docker * prune*)",
-      "Bash(docker compose* down*)",
-      "Bash(docker compose* rm*)"
+      "Bash(ssh *)",
+      "Bash(gh pr merge*)"
     ],
     "deny": [
-      "Bash(ssh *)",
       "Bash(git push --force*)",
       "Bash(git reset --hard*)",
       "Bash(git clean*)"
