@@ -233,4 +233,72 @@ class ProductTest {
             assertThat(product.getStock()).isEqualTo(initialStock);
         }
     }
+
+    @Nested
+    @DisplayName("increaseStock")
+    class IncreaseStock {
+
+        @Test
+        @DisplayName("성공: 재고를 복구하면 늘어난 수량이 반영된다")
+        void 재고_증가() {
+            // given
+            Product product = createProduct(5);
+
+            // when
+            product.increaseStock(2);
+
+            // then
+            assertThat(product.getStock()).isEqualTo(7);
+        }
+
+        @Test
+        @DisplayName("성공: 재고를 최대값까지 복구하면 정상 처리된다")
+        void 최대값까지_증가_성공() {
+            // given
+            Product product = createProduct(Product.MAX_STOCK - 1);
+
+            // when
+            product.increaseStock(1);
+
+            // then
+            assertThat(product.getStock()).isEqualTo(Product.MAX_STOCK);
+        }
+
+        @Test
+        @DisplayName("성공: 복구 수량이 0이면 재고가 그대로 유지된다")
+        void 수량이_0이면_재고_유지() {
+            // given
+            Product product = createProduct(5);
+
+            // when
+            product.increaseStock(0);
+
+            // then
+            assertThat(product.getStock()).isEqualTo(5);
+        }
+
+        @Test
+        @DisplayName("실패: 복구한 재고가 최대값을 넘으면 예외가 발생하고 재고는 그대로다")
+        void 최대값을_넘으면_예외() {
+            // given
+            Product product = createProduct(Product.MAX_STOCK);
+
+            // when & then
+            assertThatThrownBy(() -> product.increaseStock(1))
+                .isInstanceOf(InvalidDomainFieldException.class);
+            assertThat(product.getStock()).isEqualTo(Product.MAX_STOCK);
+        }
+
+        @Test
+        @DisplayName("실패: 복구 수량이 음수이면 예외가 발생하고 재고는 그대로다")
+        void 수량이_음수이면_예외() {
+            // given
+            Product product = createProduct(5);
+
+            // when & then
+            assertThatThrownBy(() -> product.increaseStock(-1))
+                .isInstanceOf(InvalidDomainFieldException.class);
+            assertThat(product.getStock()).isEqualTo(5);
+        }
+    }
 }
