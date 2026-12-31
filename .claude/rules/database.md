@@ -13,10 +13,12 @@ DB는 MySQL이며, Flyway 마이그레이션(`backend/spring-core-api/src/main/r
 컬럼, 테이블 삭제 등 데이터가 사라지는 변경은 작성 전에 사용자에게 확인
 enum 컬럼은 MySQL `ENUM` 타입 대신 `VARCHAR(n)`으로 작성 (값 추가 시 마이그레이션이 필요 없도록)
 
-# db 버전 일치
+# 스프링 프로파일
+
+## db 버전 일치
 
 로컬 환경(local 프로파일), 테스트 환경(test 프로파일), 개발 서버 환경(dev 프로파일)의 db 버전은 모두 일치해야 한다.
 
-# db 서버 실행
+## db 서버 실행
 
 local은 spring-boot-docker-compose로 db 서버를 실행하고, test는 testcontainers로 db 서버를 실행하고, dev는 docker compose 명령으로 서버에서 직접 컨테이너 안에서 db 서버를 실행한다.

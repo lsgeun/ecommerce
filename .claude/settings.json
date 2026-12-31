@@ -1,41 +1,19 @@
 {
   "permissions": {
-    "defaultMode": "manual",
     "allow": [
       "Bash(./gradlew test*)",
       "Bash(./gradlew *Test)",
       "Bash(./gradlew compileJava*)",
-      "Bash(./gradlew compileTestJava*)",
-      "Bash(git status*)",
-      "Bash(git diff*)",
-      "Bash(git log*)",
-      "Bash(git show*)"
+      "Bash(./gradlew compileTestJava*)"
     ],
     "ask": [
-      "Bash(git commit*)",
-      "Bash(git push*)",
-      "Bash(rm *)",
-      "Bash(docker*)"
+      "Bash(ssh *)",
+      "Bash(gh pr merge*)"
     ],
     "deny": [
-      "Bash(ssh *)",
       "Bash(git push --force*)",
       "Bash(git reset --hard*)",
       "Bash(git clean*)"
-    ]
-  },
-  "hooks": {
-    "Notification": [
-      {
-        "hooks": [
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-        ]
-      }
     ]
   }
 }
