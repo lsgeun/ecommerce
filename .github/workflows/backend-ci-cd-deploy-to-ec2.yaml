@@ -4,18 +4,12 @@ on:
   push:
     branches:
       - '**'
-    paths-ignore:
-      # 아래 나열된 패턴의 파일만 포함되면 이 워크플로우를 실행하지 않음
-      # 그 외의 파일이 1개라도 포함되면 워크플로우를 실행함
-      # 이 속성으로 불필요한 ci, cd 횟수를 줄일 수 있음
-      - '**.md'
-      - '.claude/**'
-      - '.obsidian/**'
 
 # 동일 브랜치에 연달아 Push할 경우 이전 실행 중인 워크플로우 자동 취소
+# main은 뒤이은 문서 머지가 진행 중인 배포를 취소하지 않도록 제외
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   SPRING_CORE_API_DIR: './backend/spring-core-api'
@@ -31,10 +25,49 @@ env:
   DOCKERHUB_USERNAME: 'lsgeun'
 
 jobs:
+  # 문서만 바뀌었는지 판단해 불필요한 ci, cd를 건너뛰게 함
+  # 워크플로우 자체를 실행하지 않으면 머지에 필요한 검사 결과가 없어 문서 PR을 머지할 수 없으므로, 작업 단위로 건너뜀
+  detect-changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    outputs:
+      code-changed: ${{ steps.compare.outputs.code-changed }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # 비교 기준 커밋을 찾기 위해 전체 기록이 필요함
+
+      - name: Compare changed files
+        id: compare
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          # 브랜치는 마지막 푸시가 아닌 main과의 차이 전체를 비교함
+          # 테스트에 실패한 코드 위에 문서만 푸시해서 검사를 통과하는 일을 막기 위함
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            base="$BEFORE_SHA"
+          else
+            base="$(git merge-base origin/main HEAD)"
+          fi
+
+          status=0
+          git diff --quiet "$base" HEAD -- . ':(exclude)*.md' ':(exclude).claude' ':(exclude).obsidian' || status=$?
+
+          case "$status" in
+            0) echo "code-changed=false" >> "$GITHUB_OUTPUT" ;;
+            1) echo "code-changed=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$status" ;;
+          esac
+
   build-test:
     name: Build & Test
+    needs: detect-changes
+    # 건너뛴 작업은 통과로 처리되므로, 문서만 바뀐 것이 확실할 때만 건너뛰고 판단에 실패하면 테스트를 실행함
+    if: ${{ !cancelled() && needs.detect-changes.outputs.code-changed != 'false' }}
     runs-on: ubuntu-latest
-    
+
     steps:
       # 1. Repository 소스코드 체크아웃
       - name: Checkout repository
