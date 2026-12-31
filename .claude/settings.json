@@ -5,37 +5,23 @@
       "Bash(./gradlew test*)",
       "Bash(./gradlew *Test)",
       "Bash(./gradlew compileJava*)",
-      "Bash(./gradlew compileTestJava*)",
-      "Bash(git status*)",
-      "Bash(git diff*)",
-      "Bash(git log*)",
-      "Bash(git show*)"
+      "Bash(./gradlew compileTestJava*)"
     ],
     "ask": [
-      "Bash(git commit*)",
       "Bash(git push*)",
-      "Bash(rm *)",
-      "Bash(docker*)"
+      "Bash(rm -r*)",
+      "Bash(rm -f*)",
+      "Bash(docker rm*)",
+      "Bash(docker volume*)",
+      "Bash(docker * prune*)",
+      "Bash(docker compose* down*)",
+      "Bash(docker compose* rm*)"
     ],
     "deny": [
       "Bash(ssh *)",
       "Bash(git push --force*)",
       "Bash(git reset --hard*)",
       "Bash(git clean*)"
-    ]
-  },
-  "hooks": {
-    "Notification": [
-      {
-        "hooks": [
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-        ]
-      }
     ]
   }
 }
